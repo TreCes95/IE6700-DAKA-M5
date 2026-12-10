@@ -37,21 +37,21 @@ test: one allowed call, one refused call, and a query that confirms the result.
 ## Folder structure
 ```
 IE6700-DAKA-M5/
-├── notebooks/
-│   └── M5_Latin_Power.ipynb          # M5: the Python application
-├── sql/
-│   ├── schema.sql                    # creates the Daka database
-│   ├── daka_data.sql                 # loads the data
-│   ├── checks.sql                    # M4: constraint tests and data checks
-│   └── queries.sql                   # M4: queries Q1-Q6
-├── scripts/
-│   └── generate_daka_data.py         # makes daka_data.sql (seed 42)
 ├── docs/
-│   ├── M4.drawio                     # M4: EER and UML diagrams
+│   ├── M4.drawio                        # M4: EER and UML diagrams
 │   └── M4_Logical_Model_LatinPower.pdf  # M4 report
+├── notebooks/
+│   └── M5_Latin_Power.ipynb             # M5: the Python application
 ├── outputs/
-│   └── M5_Latin_Power.html           # HTML export of the executed notebook
+│   └── M5_Latin_Power.html              # HTML export of the executed notebook
+├── scripts/
+│   └── generate_daka_data.py            # makes daka_data.sql (seed 42)
+├── sql/
+│   ├── checks.sql                       # M4: constraint tests and data checks
+│   ├── daka_data.sql                    # loads the data
+│   ├── queries.sql                      # M4: queries Q1-Q6
+│   └── schema.sql                       # creates the Daka database
 ├── .gitignore
-├── requirements.txt
-└── README.md
+├── README.md
+└── requirements.txt
 ```
