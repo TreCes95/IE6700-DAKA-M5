@@ -7826,7 +7826,6 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="2.-The-application">2. The application<a class="anchor-link" href="#2.-The-application">¶</a></h2><h3 id="2.1-Packages-and-connection">2.1 Packages and connection<a class="anchor-link" href="#2.1-Packages-and-connection">¶</a></h3><p><strong>Before running:</strong> install the packages with <code>pip install -r requirements.txt</code>, then use Restart &amp; Run All.</p>
-<p>We use four packages: <code>mysql-connector-python</code> to connect to MySQL, <code>pandas</code> to show query results as tables, <code>matplotlib</code> to draw the charts, and <code>getpass</code> to read the password.</p>
 <p>We connect to the MySQL database with <code>mysql.connector</code>, using the host, port, user and database name. The password is not written in the code: <code>getpass</code> asks for it every time the notebook runs, and the notebook prints whether the connection worked.</p>
 </div>
 </div>
@@ -7927,18 +7926,20 @@ a.anchor-link {
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">run_query</span><span class="p">(</span><span class="n">sql</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="p">()):</span>
 <span class="w">    </span><span class="sd">"""Run a SELECT with optional %s parameters and return a DataFrame."""</span>
-    <span class="n">cur</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>
-    <span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
-    <span class="n">rows</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
-    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">cur</span><span class="o">.</span><span class="n">column_names</span><span class="p">)</span>
-    <span class="n">cur</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">df</span>
+    <span class="n">cur</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">cursor</span><span class="p">()</span>                                <span class="c1"># open a cursor: it sends SQL to MySQL and reads the answer</span>
+    <span class="n">cur</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>                           <span class="c1"># run the SQL; each %s is filled with a value from params (safe, no SQL injection)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">cur</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>                              <span class="c1"># get all result rows as a list of tuples</span>
+    <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="n">cur</span><span class="o">.</span><span class="n">column_names</span><span class="p">)</span>  <span class="c1"># turn the rows into a pandas table, with the SQL column names</span>
+    <span class="n">cur</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>                                        <span class="c1"># close the cursor to free the connection</span>
+    <span class="k">return</span> <span class="n">df</span>                                          <span class="c1"># give the table back to whoever called the function</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">add_caption</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">number</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Put 'Figure N. text' under the chart."""</span>
-    <span class="n">fig</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.02</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Figure </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-             <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"italic"</span><span class="p">)</span>
+    <span class="n">fig</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.02</span><span class="p">,</span>                               <span class="c1"># position: 0.5 = horizontal centre, -0.02 = just below the chart</span>
+             <span class="sa">f</span><span class="s2">"Figure </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>               <span class="c1"># the caption text, e.g. "Figure 1. Units received..."</span>
+             <span class="n">ha</span><span class="o">=</span><span class="s2">"center"</span><span class="p">,</span> <span class="n">va</span><span class="o">=</span><span class="s2">"top"</span><span class="p">,</span>                    <span class="c1"># centre the text and hang it down from that point</span>
+             <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"italic"</span><span class="p">)</span>              <span class="c1"># small italic text, the usual style for captions</span>
 </pre></div>
 </div>
 </div>
@@ -8287,7 +8288,7 @@ a.anchor-link {
 <span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Status"</span><span class="p">,</span> <span class="n">loc</span><span class="o">=</span><span class="s2">"upper left"</span><span class="p">,</span> <span class="n">bbox_to_anchor</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>            <span class="c1"># legend outside, so it does not cover the bars</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>                                                            <span class="c1"># adjust spacing</span>
 <span class="n">add_caption</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"Dispatches authorized by each warehouse's employees, by status; groups with fewer than 10 dispatches are not shown."</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>                                                                    <span class="c1"># draw the chart                                                                   # draw the chart</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>                                                                    <span class="c1"># draw the chart                                                                 </span>
 </pre></div>
 </div>
 </div>
